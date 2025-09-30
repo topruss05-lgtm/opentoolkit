@@ -1,0 +1,350 @@
+:root {
+    --cell-height: 50px; /* Höhe einer Stunde in Pixel */
+    --border-color: #e0e0e0;
+    --background-color: #fdfdfd;
+    --header-bg: #f5f5f5;
+    --accent-color: #4285f4;
+    --text-color: #333;
+    --time-text-color: #757575;
+    --event-bg: #e3f2fd;
+    --event-border: #42a5f5;
+    --event-text: #1e88e5;
+    --event-placeholder-bg: rgba(66, 165, 245, 0.2);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 2em;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#calendar-header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+h1 {
+    color: var(--accent-color);
+    font-weight: 500;
+    margin: 0 0 10px 0;
+    font-size: 2.5em;
+}
+
+/* --- Steuerungselemente (Buttons) --- */
+.controls {
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+}
+
+.date-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #f1f1f1;
+    padding: 5px 10px;
+    border-radius: 8px;
+}
+
+.date-controls label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.date-controls input[type="number"] {
+    width: 70px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.date-controls input::-webkit-outer-spin-button,
+.date-controls input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.date-controls input[type=number] {
+  -moz-appearance: textfield;
+  -webkit-appearance: textfield;
+  appearance: textfield;
+}
+
+button, .import-label {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s, box-shadow 0.3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.nav-button {
+     padding: 5px 10px;
+     font-weight: bold;
+}
+
+#today-btn {
+    background-color: #6c757d;
+}
+
+button:hover, .import-label:hover {
+    background-color: #3367d6;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+ #today-btn:hover { background-color: #5a6268; }
+
+#import-input { display: none; }
+
+/* --- Kalender-Layout --- */
+#calendar-container {
+    display: flex;
+    width: 100%;
+    max-width: 1600px;
+    min-width: 800px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    position: relative;
+}
+
+/* --- Zeitspalte (links) --- */
+#time-column {
+    background-color: var(--header-bg);
+    padding-top: 50px; /* Platz für den leeren Header */
+    flex-shrink: 0;
+}
+
+.time-label {
+    height: var(--cell-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--time-text-color);
+    width: 70px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.time-label::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: var(--border-color);
+}
+
+
+/* --- Haupt-Grid für die Tage --- */
+#schedule-grid {
+    display: flex;
+    flex-grow: 1;
+}
+
+.day-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border-color);
+    background-image: linear-gradient(to top, var(--border-color) 1px, transparent 1px);
+    background-size: 100% var(--cell-height);
+    position: relative;
+    cursor: pointer;
+}
+
+.day-header {
+    text-align: center;
+    padding: 10px 0;
+    font-weight: 500;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    height: var(--cell-height);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.day-name { font-size: 1em; }
+.day-date { font-size: 0.8em; color: var(--time-text-color); }
+
+.day-body {
+    position: relative;
+    height: calc(var(--cell-height) * 24); /* 24 Stunden */
+}
+
+/* --- Termin-Styling --- */
+.event {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    background-color: var(--event-bg);
+    border: 1px solid var(--event-border);
+    border-left: 4px solid var(--event-border);
+    border-radius: 4px;
+    padding: 5px 8px;
+    box-sizing: border-box;
+    font-size: 12px;
+    color: var(--event-text);
+    z-index: 10;
+    overflow: hidden;
+    user-select: none;
+    cursor: move;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.event.dragging {
+    opacity: 0.8;
+    z-index: 20;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.event.placeholder {
+    background-color: var(--event-placeholder-bg);
+    border-style: dashed;
+    z-index: 5;
+}
+
+.event-title {
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+.event-time {
+    font-size: 11px;
+}
+
+.event-resize-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 8px;
+    cursor: ns-resize;
+    z-index: 12;
+}
+
+.event-delete {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 16px;
+    height: 16px;
+    background-color: var(--event-border);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    line-height: 16px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 15;
+}
+
+.event:hover .event-delete {
+    opacity: 1;
+}
+
+/* --- Modal Styles --- */
+.hidden {
+    display: none !important;
+}
+
+#modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+}
+
+.modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    z-index: 1001;
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.modal h3 {
+    margin: 0;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.modal input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.modal .modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal button {
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    border: 1px solid transparent;
+}
+
+#custom-confirm .modal-buttons button:first-of-type,
+#custom-prompt .modal-buttons button:first-of-type { /* Typically the cancel/no button */
+    background-color: #f1f1f1;
+    color: var(--text-color);
+    border-color: #ddd;
+}
+
+#custom-confirm .modal-buttons button:first-of-type:hover,
+#custom-prompt .modal-buttons button:first-of-type:hover {
+    background-color: #e0e0e0;
+}
+
+.modal .modal-buttons button:last-of-type { /* Typically the OK/yes button */
+    background-color: var(--accent-color);
+    color: white;
+}
+.modal .modal-buttons button:last-of-type:hover {
+    background-color: #3367d6;
+}
